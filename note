@@ -1,0 +1,8 @@
+Enable clock to GPIO PortE
+Select the Mode of GPIO PortE Pin0
+Turn ON the PortE Pin0 
+Wait for some time
+Turn OFF PortE Pin0
+Wait for some time
+Goto Step 3 and Repeat the opreation
+
