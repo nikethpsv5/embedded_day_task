@@ -129,6 +129,22 @@ int main(void)
     }
 }
 -------------------------------------------------------
+Timers in Embedded system 
+how clock is working , how to clock is perform
+HSE- high speed external clock 
+HSI- high speed internal clock(8mz)
+HSE-->AHB-->APB
+LSI-losw speed internal clock-(watchdog timer)
+system clock
+PCLK- perperal clock
+psc-prescelar reg 
+ARR - Auto reload reg
+CNT-counter reg
+TIM2 TIM TIM2 
+TIM2 TIM2 TIM2-->16bit timer
+---------
+task- post AHB1 , 2 screenshot studau material for PSV
+salary psv -check
 
 
 
