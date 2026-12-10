@@ -4,7 +4,7 @@ Turn ON the PortE Pin0
 Wait for some time
 Turn OFF PortE Pin0
 Wait for some time
-Goto Step 3 and Repeat the opreation
+Goto Step 3 and Repeat the opreation 
 
 >>>>>>>>>>>>Inside microcontrol Register Present
 TRACECK, TIM3_CH1,
@@ -75,6 +75,7 @@ int main(void)
 
 }
 --------------------------------------------------------------------
-
+switch button 
+1 -not press , 0- press state
 
 
