@@ -13,4 +13,37 @@ some periferal - AHB  --clock
 -memory map of microcontroler
 -APB1, APB2 ,
 AHB1-(0x4800 0000 - 0x4800 1800) ,0x4002 1000 - 0x4002 13FF 1 K RCC
-AHB2 (0x4002 0000 - 0x4002 43FF) ,0x4800 1000 - 0x4800 13FF 1 K GPIOE
+AHB2 (0x4002 0000 - 0x4002 43FF) ,
+0x4800 1000 - 0x4800 13FF 1 K GPIOE----based address (for write program)
+
+[RCC_AHBENR
+AHB peripheral clock enable register (RCC_AHBENR)
+Address offset: 0x14
+Reset value: 0x0000 0014]
+
+[GPIO port mode register (GPIOx_MODER)
+Address offset:0x00
+These bits are written by software to configure the I/O mode.
+00: Input mode (reset state)
+01: General purpose output mode
+10: Alternate function mode
+11: Analog mode]
+...........
+(int*) 0x4002 1000 =50 (typecasting)
+#define xyz (int*)0x4002 1000
+*xyz =50;
+
+#define xyz *(volatile int*) 0x4200 0x1000
+prg- #define RCC_AHBENR *(volatile int*)0x4002 1000 +0x14
+     #define RCC_AHBENR *(volatile int*)0x4002 1014
+
+in memory GPIOE EN --> 21 bit --> to enable
+RCC_AHBENR= RCC_AHBENROR= (1<<21);
+
+[GPIO port output data register (GPIOx_ODR)
+(x = A to H)
+Address offset: 0x14
+Reset value: 0x0000 0000]
+
+
+
