@@ -40,10 +40,41 @@ prg- #define RCC_AHBENR *(volatile int*)0x4002 1000 +0x14
 in memory GPIOE EN --> 21 bit --> to enable
 RCC_AHBENR= RCC_AHBENROR= (1<<21);
 
-[GPIO port output data register (GPIOx_ODR)
+[GPIO port output data register (GPIOx_ODR)---> pin make it high /low
 (x = A to H)
 Address offset: 0x14
 Reset value: 0x0000 0000]
+-------------------------blik single led above step----------
+#include <stdint.h>
+#define RCC_AHBENR     (*(volatile uint32_t *)0x40021014)
+#define GPIOE_MODER    (*(volatile uint32_t *)0x48001000)
+#define GPIOE_ODR      (*(volatile uint32_t*)0x48001014)
+
+void delay (uint32_t ms)
+{
+	uint32_t i;
+	for (i=0;i<1000;i++)
+	{
+		;
+	}
+}
+
+int main(void)
+{
+	RCC_AHBENR  |= (1<<21);  //step1
+	GPIOE_MODER &= ~(3<<0);  // 0011 0th bit
+	GPIOE_MODER |= (1<<0);   //step2
+
+	while(1)
+	{
+	GPIOE_ODR |= (1<<0);   //step3
+	delay(1000);
+	GPIOE_ODR &= ~(1<<0);  //step4
+	delay(1000);
+	}
+
+}
+--------------------------------------------------------------------
 
 
 
