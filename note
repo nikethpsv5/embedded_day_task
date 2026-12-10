@@ -140,8 +140,9 @@ PCLK- perperal clock
 psc-prescelar reg 
 ARR - Auto reload reg
 CNT-counter reg
-TIM2 TIM TIM2 
-TIM2 TIM2 TIM2-->16bit timer
+GPTimers
+TIM2 TIM3 TIM4  -->32 bit timer
+TIM15 TIM16 TIM17-->16bit timer
 ---------
 task- post AHB1 , 2 screenshot studau material for PSV
 salary psv -check
