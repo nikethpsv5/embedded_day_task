@@ -1,4 +1,4 @@
-Enable clock to GPIO PortE
+Enable clock to GPIO PortE---->RCC (reset and clock control)
 Select the Mode of GPIO PortE Pin0
 Turn ON the PortE Pin0 
 Wait for some time
@@ -6,3 +6,11 @@ Turn OFF PortE Pin0
 Wait for some time
 Goto Step 3 and Repeat the opreation
 
+>>>>>>>>>>>>Inside microcontrol Register Present
+TRACECK, TIM3_CH1,
+TSC_G7_IO1, EVENTOUT   ---> used in Jteg/JWD
+some periferal - AHB  --clock
+-memory map of microcontroler
+-APB1, APB2 ,
+AHB1-(0x4800 0000 - 0x4800 1800) ,0x4002 1000 - 0x4002 13FF 1 K RCC
+AHB2 (0x4002 0000 - 0x4002 43FF) ,0x4800 1000 - 0x4800 13FF 1 K GPIOE
