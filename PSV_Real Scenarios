@@ -1,0 +1,167 @@
+During Day
+Execute Tests
+
+Examples:
+Boot Validation
+DDR Validation
+USB Validation
+PCIe Validation
+Power Management Validation
+CPU Stress Validation
+Multi-core Validation
+----------------------------------------
+Commands may be executed through:
+
+Linux Shell
+Python Scripts
+Firmware Test Suites
+JTAG Debugger
+Lab Equipment
+---------------------------
+Real Scenario Based on this JD
+Requirement
+
+Validate:
+
+Suspend -> Resume functionality
+
+of a new SoC.
+
+Why?
+
+JD says:
+
+Power transitions
+Boot
+Runtime
+Recovery scenarios
+Suspend/Resume is one of the most important power transition validations.
+-------------------------
+Expected Flow
+
+System boot:
+
+CPU ON
+DDR ON
+PCIe ON
+USB ON
+------------------------
+User executes:
+shell
+echo mem > /sys/power/state
+
+System enters suspend.
+--------------------------------
+Expected:
+
+CPU clocks OFF
+Unused peripherals OFF
+DDR Self Refresh
+Power reduced
+
+Then press power button.
+----------------------------------
+Expected:
+
+System Resume
+Linux comes back
+USB works
+WiFi works
+No crash
+
+PASS.
+----------------
+Actual Failure
+
+Customer reports:
+
+System hangs after resume.
+
+---------------------------------------------------
+Now PSV engineer starts debugging.
+
+Step 1: Reproduce Issue
+Run:
+for i in {1..100}
+do
+    echo mem > /sys/power/state
+done
+
+Result:
+
+Hang at iteration 37
+
+Good.Issue reproduced.
+-----------------------------------------------------
+Step 2: Collect Evidence
+
+Check:
+
+UART Logs
+Kernel Logs
+Firmware Logs
+Power Logs
+
+Example:
+
+dmesg
+shows
+PCIe Link Training Timeout
+Interesting.
+-----------------------------------------------------
+Step 3: Isolate Problem
+
+Question:
+
+Does failure happen only when PCIe device exists?
+Test 1:
+Without PCIe card
+PASS
+
+Test 2:
+With PCIe card
+FAIL
+
+Now failure narrowed down.
+---------------------------------------------
+Step 4: Hardware or Software?
+
+Enable firmware debug logs.
+Observe:
+Resume sequence completed.
+
+Firmware looks okay.
+Check Linux driver.
+
+See:
+Driver waiting for PCIe link up
+Timeout occurs.
+--------------------------------------------------
+Step 5: Measure Signals
+
+Now lab work starts.
+Use:
+Oscilloscope
+Logic Analyzer
+Protocol Analyzer
+Check PCIe reset signal.
+
+Expected:
+
+RESET deassert
+Link Start
+---------------------------------
+
+Observed:
+RESET released too early
+
+before clock stabilizes.
+
+This is a silicon timing issue.
+
+Root Cause
+
+Power controller sends:
+
+PCIe_RESET
+before clock becomes stable.
