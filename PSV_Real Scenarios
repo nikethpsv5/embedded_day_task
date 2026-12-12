@@ -19,149 +19,173 @@ JTAG Debugger
 Lab Equipment
 ---------------------------
 Real Scenario Based on this JD
-Requirement
 
-Validate:
+If interviewer asks:
 
-Suspend -> Resume functionality
+"How do you debug a post-silicon issue?"
 
-of a new SoC.
+"In one post-silicon validation scenario, I was validating a Suspend/Resume power transition flow. During stress testing, the system randomly hung while resuming from suspend mode.
+First, I reproduced the failure using multiple power-cycle iterations. Then I collected UART, Linux, and firmware logs. By comparing pass and fail conditions, I isolated the issue to the PCIe subsystem.
+Using protocol analysis and hardware signal observation, I discovered that the PCIe reset signal was being released before the reference clock became stable, causing link training failures.
+After the firmware sequence was modified to delay reset release until after clock stabilization, the issue disappeared. Finally, regression testing across 1000 suspend/resume cycles passed successfully."
 
-Why?
+                    POST-SILICON VALIDATION FLOW
 
-JD says:
+┌─────────────────────────────────────────────────────────┐
+│ Validation Test                                         │
+│ Suspend → Resume Test                                   │
+│ command: echo mem > /sys/power/state                    │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Expected Behavior                                       │
+│ CPU Sleep                                               │
+│ DDR Self Refresh                                        │
+│ PCIe Low Power                                          │
+│ Resume Successfully                                     │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Failure Observed                                        │
+│ System Hangs During Resume                              │
+│ Customer Reported Issue                                 │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Reproduce Failure                                       │
+│ Run 100 Suspend/Resume Cycles                           │
+│ Failure Occurs at Cycle #37                             │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Log Collection                                          │
+│ UART Logs                                               │
+│ Linux dmesg                                             │
+│ Firmware Logs                                           │
+│ Power Management Logs                                   │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Isolation                                               │
+│ PCIe Removed  → PASS                                    │
+│ PCIe Connected → FAIL                                   │
+│ Root Cause Area = PCIe Subsystem                        │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Deep Debug                                              │
+│ Oscilloscope                                            │
+│ Protocol Analyzer                                       │
+│ PCIe Reset Signal Check                                 │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Root Cause                                              │
+│ PCIe Reset Released                                     │
+│ Before Clock Stabilized                                 │
+│ Link Training Failed                                    │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Fix                                                     │
+│ Enable Clock                                            │
+│ Wait 100us                                              │
+│ Release Reset                                           │
+│ Start Link Training                                     │
+└──────────────────────┬──────────────────────────────────┘
+                       │
+                       ▼
+┌─────────────────────────────────────────────────────────┐
+│ Regression                                              │
+│ 1000 Suspend/Resume Runs                                │
+│ All PASS                                                │
+│ Bug Closed                                              │
+└─────────────────────────────────────────────────────────┘
 
-Power transitions
-Boot
-Runtime
-Recovery scenarios
-Suspend/Resume is one of the most important power transition validations.
--------------------------
-Expected Flow
+---------------------------------------------------------
+candidates often know C or Linux, but the people who get selected
+are usually the ones who can explain a structured debug approach like
+              FAILURE
+                  │
+                  ▼
+          Can Reproduce?
+                  │
+         YES ─────┘
+                  │
+                  ▼
+          Collect Logs
+                  │
+                  ▼
+       Hardware or Software?
+           /           \
+          /             \
+     Software         Hardware
+       │                 │
+ Linux/FW          Signals/Protocol
+       │                 │
+          Root Cause
+                │
+                ▼
+              Fix
+                │
+                ▼
+           Regression
+                │
+                ▼
+              PASS
 
-System boot:
-
-CPU ON
-DDR ON
-PCIe ON
-USB ON
-------------------------
-User executes:
-shell
-echo mem > /sys/power/state
-
-System enters suspend.
---------------------------------
-Expected:
-
-CPU clocks OFF
-Unused peripherals OFF
-DDR Self Refresh
-Power reduced
-
-Then press power button.
-----------------------------------
-Expected:
-
-System Resume
-Linux comes back
-USB works
-WiFi works
-No crash
-
-PASS.
-----------------
-Actual Failure
-
-Customer reports:
-
-System hangs after resume.
-
----------------------------------------------------
-Now PSV engineer starts debugging.
-
-Step 1: Reproduce Issue
-Run:
-for i in {1..100}
-do
-    echo mem > /sys/power/state
-done
-
-Result:
-
-Hang at iteration 37
-
-Good.Issue reproduced.
------------------------------------------------------
-Step 2: Collect Evidence
-
-Check:
-
-UART Logs
-Kernel Logs
-Firmware Logs
-Power Logs
-
-Example:
-
-dmesg
-shows
-PCIe Link Training Timeout
-Interesting.
------------------------------------------------------
-Step 3: Isolate Problem
-
-Question:
-
-Does failure happen only when PCIe device exists?
-Test 1:
-Without PCIe card
-PASS
-
-Test 2:
-With PCIe card
-FAIL
-
-Now failure narrowed down.
----------------------------------------------
-Step 4: Hardware or Software?
-
-Enable firmware debug logs.
-Observe:
-Resume sequence completed.
-
-Firmware looks okay.
-Check Linux driver.
-
-See:
-Driver waiting for PCIe link up
-Timeout occurs.
 --------------------------------------------------
-Step 5: Measure Signals
+Interview Explanation of the Lab
+          PSV VALIDATION LAB
 
-Now lab work starts.
-Use:
-Oscilloscope
-Logic Analyzer
-Protocol Analyzer
-Check PCIe reset signal.
+ ┌─────────────────────────────┐
+ │ Linux Workstation           │
+ │ - Test Scripts              │
+ │ - Python Automation         │
+ │ - Kernel Logs              │
+ └─────────────┬───────────────┘
+               │
+               ▼
 
-Expected:
+ ┌─────────────────────────────┐
+ │ SoC Validation Board        │
+ │ CPU                         │
+ │ DDR                         │
+ │ PCIe                        │
+ │ USB                         │
+ │ Firmware                    │
+ └───────┬───────────┬─────────┘
+         │           │
+         │           │
 
-RESET deassert
-Link Start
----------------------------------
+         ▼           ▼
 
-Observed:
-RESET released too early
+ ┌────────────┐  ┌──────────────┐
+ │ JTAG Debug │  │ Power Supply │
+ └────────────┘  └──────────────┘
 
-before clock stabilizes.
+         │
+         ▼
 
-This is a silicon timing issue.
+ ┌────────────┐
+ │Oscilloscope│
+ │Clock Signal│
+ │Reset Signal│
+ └────────────┘
 
-Root Cause
+         │
+         ▼
 
-Power controller sends:
+ ┌──────────────────┐
+ │Protocol Analyzer │
+ │PCIe / USB / I2C  │
+ └──────────────────┘
 
-PCIe_RESET
-before clock becomes stable.
