@@ -144,6 +144,57 @@ GPTimers
 TIM2 TIM3 TIM4  -->32 bit timer
 TIM15 TIM16 TIM17-->16bit timer
 ---------
+PE9 is led 
+delay 500ms
+
+PE9-output
+PA0-swith input 
+
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR (*(volatile uint32_t *)0x40021014)
+
+/* GPIOA*/
+#define GPIOA_MODER (*(volatile uint32_t *)0x48000000)
+#define GPIOA_IDR   0x48000010
+
+/* GPIOE */
+#define GPIOE_MODER  (*(volatile uint32_t *)0x48001000
+#define GPIOE_ODR   (*(volatile uint32_t *) 0x480010014
+void delay(void)
+{
+ volatile uint32_t =i;
+  for (i=-;i<=5000000;i++)
+{
+;
+} 
+}
+int main(void)
+{
+ /* Enable GPIOA clock */
+  RCC_AHBENR |= (1U << 17);
+/* Enable GPIOE clock */
+ RCC_AHBENR |= (1U << 21);
+ /* Configure PE9 as output */
+  GPIOE_MODER &= ~(3U << 18);
+ GPIOE_MODER |= (3U << 18);
+}
+
+while(1)
+{
+ if ((GPIOA_IDR &(1U<<0) ==0))
+{
+/* LED ON */
+GPIOE_ODR |= (1U << 9);
+
+delay 
+/* LED OFF */
+GPIOE_ODR &= ~(1U << 9);
+}
+}
+
+
 
 
 
