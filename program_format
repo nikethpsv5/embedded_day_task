@@ -1,0 +1,80 @@
+#include <stdint.h>
+
+/* RCC */
+#define RCC_AHBENR  (*(volatile uint32_t*) )
+
+/*input GPIOC*/
+#define GPIOC_MODER (*(volatile uint32_t*) 0x48000XXX)
+#define GPIOC_IDR    (*(volatile uint32_t*) 0x48000XX)
+
+/* Output GPIOA */
+#define GPIOA_MODER   (*(volatile uint32_t*) 0x480XX)
+#define GPIOA_ODR    (*(volatile uint32_t*)  0x4800XX)
+
+/* Output GPIOD */
+#define GPIOD_MODER (*(volatile uint32_t*) 0x4800XXX)
+#define GPIOD_ODR  (*(volatile uint32_t*) 0x4800XXX)
+
+/*void delay(void)   if required delay add or comment
+{
+ volatile uint32_t =i;
+  for (i=-;i<=5000000;i++)
+{
+;
+} 
+}
+*/
+int main(void)
+{
+ /* Enable GPIOC clock */
+  RCC_AHBENR |= (1U << ##);
+
+/* Enable GPIOA clock */
+ RCC_AHBENR |= (1U << ##);
+
+/* Enable GPIOD clock */
+ RCC_AHBENR |= (1U << ##);
+
+ /* Configure PC8 as Input */
+  GPIOC_MODER &= ~(3U << based on pin);
+ GPIOC_MODER |= (1U << based on pin);
+
+ /* Configure PC9 as Input */
+  GPIOC_MODER &= ~(3U << based on pin);
+ GPIOC_MODER |= (1U << based on pin);
+
+ /* Configure PA0 as output */
+  GPIOA_MODER &= ~(3U << based on pin);
+ GPIOA_MODER |= (1U << based on pin);
+
+ /* Configure PD0 as output */
+ GPIOD_MODER &= ~(3U << based on pin);
+ GPIOD_MODER |= (1U << based on pin);
+}
+
+
+while(1)
+
+{
+
+if(GPIOC_IDR & (1U << 8)==0)
+{
+  GPIOA_ODR  |= (1U << 0);
+}
+
+else
+{
+ GPIOA_ODR  &= ~(1U << 0);
+}
+
+if(GPIOC_IDR & (1U << 9)==0)
+{
+  GPIOD_ODR  |= (1U << 0);
+}
+
+else
+{
+ GPIOD_ODR  &= ~(1U << 0);
+}
+
+}
