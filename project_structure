@@ -1,0 +1,28 @@
+I2C_EEPROM_PSV_Project/
+|
+|-- Firmware/
+|   |-- main.c
+|   |-- i2c_config.c
+|   |-- eeprom_driver.c
+|   |-- eeprom_driver.h
+|
+|-- Test_Cases/
+|   |-- TC01_Device_Detection
+|   |-- TC02_Write_Read
+|   |-- TC03_Data_Integrity
+|   |-- TC04_Boundary_Test
+|   |-- TC05_Stress_Test
+|
+|-- Logic_Analyzer/
+|   |-- I2C_Write.sr
+|   |-- I2C_Read.sr
+|   |-- LED_Timing.sr
+|
+|-- Logs/
+|   |-- UART_Log.txt
+|   |-- Validation_Report.csv
+|
+|-- Documentation/
+    |-- Hardware_Connections.pdf
+    |-- Test_Plan.pdf
+    |-- Final_Report.pdf
